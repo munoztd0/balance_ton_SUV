@@ -30,8 +30,7 @@ mod_report_ui <- function(id) {
 						textInput(
 							ns("license_plate"),
 							"License Plate *",
-							placeholder = "e.g., ABC1234",
-							class = "form-control"
+							placeholder = "e.g., ABC1234"
 						)
 					),
 					column(
@@ -39,8 +38,7 @@ mod_report_ui <- function(id) {
 						selectInput(
 							ns("state"),
 							"State/Province",
-							c("", "CA", "TX", "FL", "NY", "other states..."),
-							class = "form-control"
+							c("")
 						)
 					)
 				),
@@ -50,8 +48,7 @@ mod_report_ui <- function(id) {
 						selectInput(
 							ns("vehicle_type"),
 							"Vehicle Type",
-							c("", "Car", "Truck", "SUV", "Motorcycle", "Van", "Bus", "Other"),
-							class = "form-control"
+							c("", "Car", "Truck", "SUV", "Motorcycle", "Van", "Bus", "Other")
 						)
 					),
 					column(
@@ -59,16 +56,14 @@ mod_report_ui <- function(id) {
 						selectInput(
 							ns("vehicle_color"),
 							"Vehicle Color",
-							c("", "Black", "White", "Silver", "Gray", "Red", "Blue", "Green", "Yellow", "Orange", "Brown", "Other"),
-							class = "form-control"
+							c("", "Black", "White", "Silver", "Gray", "Red", "Blue", "Green", "Yellow", "Orange", "Brown", "Other")
 						)
 					)
 				),
 				textInput(
 					ns("vehicle_make_model"),
 					"Make/Model (optional)",
-					placeholder = "e.g., Toyota Camry",
-					class = "form-control"
+					placeholder = "e.g., Toyota Camry"
 				)
 			),
 			
@@ -90,8 +85,7 @@ mod_report_ui <- function(id) {
 						"Illegal Parking",
 						"Speeding",
 						"Other"
-					),
-					class = "form-control"
+					)
 				),
 				fluidRow(
 					column(
@@ -100,32 +94,29 @@ mod_report_ui <- function(id) {
 							ns("incident_date"),
 							"Incident Date *",
 							format = "yyyy-mm-dd",
-							class = "form-control",
 							max = as.character(Sys.Date())
 						)
 					),
 					column(
 						6,
-						timeInput(
+						textInput(
 							ns("incident_time"),
-							"Incident Time *",
-							seconds = FALSE,
-							class = "form-control"
+							"Incident Time * (HH:MM)",
+							placeholder = "e.g., 14:30",
+							value = format(Sys.time(), "%H:%M")
 						)
 					)
 				),
 				textInput(
 					ns("location"),
 					"Location *",
-					placeholder = "e.g., 123 Main St or Main & 5th Ave",
-					class = "form-control"
+					placeholder = "e.g., 123 Main St or Main & 5th Ave"
 				),
 				textAreaInput(
 					ns("description"),
 					"Description *",
 					placeholder = "Describe what happened in detail",
-					rows = 5,
-					class = "form-control"
+					rows = 5
 				),
 				div(
 					class = "form-group",
@@ -146,8 +137,7 @@ mod_report_ui <- function(id) {
 				fileInput(
 					ns("photo"),
 					"Upload Photo",
-					accept = c("image/jpeg", "image/png", ".jpg", ".jpeg", ".png"),
-					class = "form-control"
+					accept = c("image/jpeg", "image/png", ".jpg", ".jpeg", ".png")
 				),
 				div(
 					id = ns("image_preview_container"),
@@ -162,8 +152,7 @@ mod_report_ui <- function(id) {
 				textInput(
 					ns("contact_info"),
 					"Email or Phone (Optional)",
-					placeholder = "your@email.com or 555-0000",
-					class = "form-control"
+					placeholder = "your@email.com or 555-0000"
 				),
 				div(
 					class = "form-check",
@@ -209,12 +198,12 @@ mod_report_ui <- function(id) {
 			div(
 				class = "sidebar-info",
 				h3(icon("lightbulb"), "Tips"),
-				ul(
-					li("Be as specific as possible"),
-					li("Include visible landmarks"),
-					li("Note the time and date"),
-					li("Describe driver behavior"),
-					li("Take photos if safe to do so")
+				tags$ul(
+					tags$li("Be as specific as possible"),
+					tags$li("Include visible landmarks"),
+					tags$li("Note the time and date"),
+					tags$li("Describe driver behavior"),
+					tags$li("Take photos if safe to do so")
 				)
 			),
 			div(
@@ -318,7 +307,7 @@ mod_report_server <- function(id, db_connection) {
 						input$vehicle_make_model,
 						input$incident_type,
 						input$incident_date,
-						format(input$incident_time, "%H:%M:%S"),
+						input$incident_time,
 						input$location,
 						input$description,
 						severity,

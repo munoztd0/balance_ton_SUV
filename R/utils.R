@@ -1,9 +1,3 @@
-#' Utility Functions
-#'
-#' @description Helper functions for the application
-#' @keywords internal
-#' @noRd
-
 #' Validate License Plate
 #'
 #' @param plate License plate string
@@ -88,7 +82,7 @@ truncate_text <- function(text, length = 50) {
 #' @noRd
 format_datetime <- function(dt) {
 	tryCatch({
-		as.POSIXct(dt) %>% format("%Y-%m-%d %H:%M")
+		as.POSIXct(dt) |> format("%Y-%m-%d %H:%M")
 	}, error = function(e) dt)
 }
 

@@ -27,8 +27,7 @@ mod_search_ui <- function(id) {
 				textInput(
 					ns("license_plate"),
 					"License Plate",
-					placeholder = "Search...",
-					class = "form-control"
+					placeholder = "Search..."
 				),
 				
 				# Date range
@@ -36,8 +35,7 @@ mod_search_ui <- function(id) {
 					ns("date_range"),
 					"Date Range",
 					start = Sys.Date() - 30,
-					end = Sys.Date(),
-					class = "form-control"
+					end = Sys.Date()
 				),
 				
 				# Incident type
@@ -56,8 +54,7 @@ mod_search_ui <- function(id) {
 						"Speeding",
 						"Other"
 					),
-					multiple = TRUE,
-					class = "form-control"
+					multiple = TRUE
 				),
 				
 				# Vehicle type
@@ -65,8 +62,7 @@ mod_search_ui <- function(id) {
 					ns("vehicle_type"),
 					"Vehicle Type",
 					c("All", "Car", "Truck", "SUV", "Motorcycle", "Van", "Bus", "Other"),
-					multiple = TRUE,
-					class = "form-control"
+					multiple = TRUE
 				),
 				
 				# Severity
@@ -86,8 +82,7 @@ mod_search_ui <- function(id) {
 				textInput(
 					ns("location"),
 					"Location",
-					placeholder = "Search by location...",
-					class = "form-control"
+					placeholder = "Search by location..."
 				),
 				
 				# Status
@@ -239,8 +234,8 @@ mod_search_server <- function(id, db_connection) {
 		output$results_table <- DT::renderDataTable({
 			req(reports_data())
 			
-			df <- reports_data() %>%
-				select(license_plate, vehicle_type, incident_type, severity, location, created_at, status) %>%
+			df <- reports_data() |>
+				select(license_plate, vehicle_type, incident_type, severity, location, created_at, status) |>
 				arrange(desc(created_at))
 			
 			DT::datatable(

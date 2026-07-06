@@ -12,9 +12,6 @@ app_ui <- function(request) {
 		# Use shinyjs for utilities
 		shinyjs::useShinyjs(),
 		
-		# Use shinyalert for alerts
-		shinyalert::useShinyalert(),
-		
 		# Main page
 		navbarPage(
 			title = div(
@@ -63,28 +60,28 @@ app_ui <- function(request) {
 							),
 							
 							h3("How It Works"),
-							ul(
-								li("Report incidents you witness on the road"),
-								li("Include vehicle details and descriptions"),
-								li("Contribute to community safety data"),
-								li("View aggregated reports and statistics")
-							),
-							
-							h3("Important Reminders"),
-							ul(
-								li(strong("Safety First:"), " Never report while driving. Your safety is paramount."),
-								li(strong("Accuracy:"), " Provide factual, observed information only."),
-								li(strong("Privacy:"), " You can choose to remain anonymous."),
-								li(strong("Legal:"), " This platform is for awareness, not vigilantism."),
-								li(strong("Emergency:"), " Call 911 for immediate safety threats.")
-							),
-							
+						tags$ul(
+							tags$li("Report incidents you witness on the road"),
+							tags$li("Include vehicle details and descriptions"),
+							tags$li("Contribute to community safety data"),
+							tags$li("View aggregated reports and statistics")
+						),
+						
+						h3("Important Reminders"),
+						tags$ul(
+							tags$li(strong("Safety First:"), " Never report while driving. Your safety is paramount."),
+							tags$li(strong("Accuracy:"), " Provide factual, observed information only."),
+							tags$li(strong("Privacy:"), " You can choose to remain anonymous."),
+							tags$li(strong("Legal:"), " This platform is for awareness, not vigilantism."),
+							tags$li(strong("Emergency:"), " Call 911 for immediate safety threats.")
+						),
+						
 							h3("Questions?"),
 							p("For more information or to report issues, please contact us at support@baddriver.com"),
 							
 							hr(),
 							p(
-								"Version 1.0.0 | ",
+								"Version 0.0.1 | ",
 								a("Privacy Policy", href = "#"),
 								" | ",
 								a("Terms of Service", href = "#")
@@ -118,7 +115,7 @@ golem_add_external_resources <- function() {
 			app_title = "Bad Driver Reporter"
 		),
 		# Link to custom CSS
-		tags$link(rel = "stylesheet", type = "text/css", href = "www/styles.css"),
+		tags$link(rel = "stylesheet", type = "text/css", href = "styles.css"),
 		# Bootstrap CSS for better defaults
 		tags$link(
 			rel = "stylesheet",

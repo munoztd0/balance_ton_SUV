@@ -1,9 +1,3 @@
-#' Database Utilities
-#'
-#' @description Functions for database initialization and management
-#' @keywords internal
-#' @noRd
-
 #' Initialize Database
 #'
 #' Creates the SQLite database and tables if they don't exist

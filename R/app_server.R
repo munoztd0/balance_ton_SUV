@@ -54,8 +54,7 @@ app_server <- function(input, output, session) {
 	# Initialize module servers
 	mod_home_server(
 		"home",
-		db_connection = db_connection,
-		trigger_report = reactive(0) # Will use observeEvent instead
+		db_connection = db_connection
 	)
 	
 	mod_report_server(

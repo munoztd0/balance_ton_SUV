@@ -11,7 +11,7 @@
 app_sys <- function(
 	...
 ) {
-	system.file(..., package = "bTonSUV")
+	system.file(..., package = "BalanceTonSUV")
 }
 
 
@@ -60,10 +60,8 @@ get_golem_config <- function(
 get_app_config <- function() {
 	list(
 		app_name = "Bad Driver Reporter",
-		app_version = "1.0.0",
-		database_path = app_sys("inst/data/bad_drivers.db"),
-		max_upload_size = 5 * 1024 * 1024, # 5 MB in bytes
-		
+		app_version = "0.0.1",
+	database_path = file.path(getwd(), "inst/app/data/bad_drivers.db"),
 		# Incident types
 		incident_types = c(
 			"Reckless Driving",
@@ -103,13 +101,11 @@ get_app_config <- function() {
 			"Other"
 		),
 		
-		# US States
-		us_states = c(
-			"AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA",
-			"HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD",
-			"MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ",
-			"NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC",
-			"SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY"
+		# Swiss Cantons
+		ch_states = c(
+			"AG", "AI", "AR", "BE", "BL", "BS", "FR", "GE", "GL", "GR",
+			"JU", "LU", "NE", "NW", "OW", "SG", "SH", "SO", "SZ", "TG",
+			"TI", "UR", "VD", "VS", "ZG", "ZH"
 		)
 	)
 }
