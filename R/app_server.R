@@ -35,8 +35,9 @@ app_server <- function(input, output, session) {
 	
 	# Close connection on app close
 	session$onSessionEnded(function() {
-		if (!is.null(db_connection())) {
-			close_db_connection(db_connection())
+		conn <- isolate(db_connection())
+		if (!is.null(conn)) {
+			close_db_connection(conn)
 		}
 	})
 	
