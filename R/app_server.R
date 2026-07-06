@@ -67,5 +67,8 @@ app_server <- function(input, output, session) {
 		db_connection = db_connection
 	)
 	
-	mod_chat_server("chat")
+	mod_chat_server(
+		"chat",
+		db_connection = db_connection
+	)
 }

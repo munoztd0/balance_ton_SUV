@@ -18,37 +18,40 @@ init_database <- function(db_path = app_sys("inst/data/bad_drivers.db")) {
 	# Connect to database
 	conn <- DBI::dbConnect(RSQLite::SQLite(), db_path)
 	
-	# Create reports table if it doesn't exist
-	if (!DBI::dbExistsTable(conn, "reports")) {
-		DBI::dbExecute(conn, "
-			CREATE TABLE reports (
-				id INTEGER PRIMARY KEY AUTOINCREMENT,
-				timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
-				license_plate TEXT NOT NULL,
-				state TEXT,
-				vehicle_type TEXT,
-				vehicle_color TEXT,
-				vehicle_make_model TEXT,
-				incident_type TEXT NOT NULL,
-				incident_date TEXT,
-				incident_time TEXT,
-				location TEXT NOT NULL,
-				description TEXT NOT NULL,
-				severity TEXT NOT NULL,
-				reporter_contact TEXT,
-				image_base64 TEXT,
-				status TEXT DEFAULT 'pending',
-				created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-				updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-			)
-		")
-		
-		# Create indexes
-		DBI::dbExecute(conn, "CREATE INDEX idx_license_plate ON reports(license_plate)")
-		DBI::dbExecute(conn, "CREATE INDEX idx_incident_date ON reports(incident_date)")
-		DBI::dbExecute(conn, "CREATE INDEX idx_created_at ON reports(created_at)")
-		DBI::dbExecute(conn, "CREATE INDEX idx_status ON reports(status)")
+	# Drop old table if it exists to clear mixed types
+	if (DBI::dbExistsTable(conn, "reports")) {
+		DBI::dbExecute(conn, "DROP TABLE IF EXISTS reports")
 	}
+	
+	# Create reports table fresh
+	DBI::dbExecute(conn, "
+		CREATE TABLE reports (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+			license_plate TEXT NOT NULL,
+			state TEXT,
+			vehicle_type TEXT,
+			vehicle_color TEXT,
+			vehicle_make_model TEXT,
+			incident_type TEXT NOT NULL,
+			incident_date TEXT,
+			incident_time TEXT,
+			location TEXT NOT NULL,
+			description TEXT NOT NULL,
+			severity TEXT NOT NULL,
+			reporter_contact TEXT,
+			image_base64 TEXT,
+			status TEXT DEFAULT 'pending',
+			created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+			updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+		)
+	")
+	
+	# Create indexes
+	DBI::dbExecute(conn, "CREATE INDEX idx_license_plate ON reports(license_plate)")
+	DBI::dbExecute(conn, "CREATE INDEX idx_incident_date ON reports(incident_date)")
+	DBI::dbExecute(conn, "CREATE INDEX idx_created_at ON reports(created_at)")
+	DBI::dbExecute(conn, "CREATE INDEX idx_status ON reports(status)")
 	
 	DBI::dbDisconnect(conn)
 	invisible(TRUE)
