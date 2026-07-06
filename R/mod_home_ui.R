@@ -162,8 +162,8 @@ mod_home_server <- function(id, db_connection) {
 		
 		# Navigate to report form when button clicked
 		observeEvent(input$report_btn, {
-			shinyjs::addClass(selector = "a[data-value='report']", class = "active")
-			shinyjs::addClass(selector = "a[data-value='home']", class = "", asis = TRUE)
+			# Use shinyjs to click the report tab link
+			shinyjs::runjs("document.querySelector('a[data-value=\"report\"]').click();")
 		})
 	})
 }

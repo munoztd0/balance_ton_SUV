@@ -3,14 +3,16 @@
    ============================================ */
 
 :root {
-	--primary-color: #e74c3c;
-	--secondary-color: #3498db;
+    --primary-color: #5d3fd3; /* Modern Purple */
+    --accent-color: #70c1b3;  /* Soft Mint Green */
+    --light-bg: #ffffff;      
+    --dark-text: #2d2640;     /* Deep Purple-Grey */
 	--success-color: #27ae60;
 	--warning-color: #f39c12;
 	--danger-color: #c0392b;
 	--info-color: #2980b9;
-	--light-color: #ecf0f1;
-	--dark-color: #2c3e50;
+	--light-color: #ffffff;
+	--dark-color: #2d2640;
 	--border-radius: 8px;
 	--transition: all 0.3s ease;
 }
@@ -640,5 +642,5 @@ body {
 .lead {
 	font-size: 1.2rem;
 	font-weight: 300;
-	color: #555;
+	color: #70c1b3;
 }

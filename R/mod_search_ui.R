@@ -154,8 +154,40 @@ mod_search_server <- function(id, db_connection) {
 		
 		ns <- session$ns
 		
+		# Load config
+		config <- get_app_config()
+		
+		# Populate search form dropdowns
+		shiny::updateSelectInput(
+			session,
+			"incident_type",
+			choices = c("All Types", config$incident_types),
+			selected = "All Types"
+		)
+		
+		shiny::updateSelectInput(
+			session,
+			"vehicle_type",
+			choices = c("All", config$vehicle_types),
+			selected = "All"
+		)
+		
 		# Reactive data
 		reports_data <- reactiveVal(data.frame())
+		
+		# Load all reports on startup
+		observe({
+			tryCatch({
+				all_reports <- DBI::dbGetQuery(
+					db_connection(),
+					"SELECT * FROM reports ORDER BY created_at DESC"
+				)
+				reports_data(all_reports)
+			}, error = function(e) {
+				cat("Error loading initial reports:", e$message, "\n")
+				reports_data(data.frame())
+			})
+		})
 		
 		# Build query
 		build_query <- function() {
@@ -232,9 +264,14 @@ mod_search_server <- function(id, db_connection) {
 		
 		# Results table
 		output$results_table <- DT::renderDataTable({
-			req(reports_data())
+			data <- reports_data()
 			
-			df <- reports_data() |>
+			# Check if data exists and has rows
+			if (is.null(data) || nrow(data) == 0) {
+				return(DT::datatable(data.frame(Message = "No reports found. Apply filters to search.")))
+			}
+			
+			df <- data |>
 				select(license_plate, vehicle_type, incident_type, severity, location, created_at, status) |>
 				arrange(desc(created_at))
 			

@@ -228,6 +228,36 @@ mod_report_ui <- function(id) {
 mod_report_server <- function(id, db_connection) {
 	moduleServer(id, function(input, output, session) {
 		
+		# Populate state dropdown with Swiss cantons
+		config <- get_app_config()
+		shiny::updateSelectInput(
+			session,
+			"state",
+			choices = config$ch_states,
+			selected = "ZH"
+		)
+		
+		# Populate vehicle type dropdown
+		shiny::updateSelectInput(
+			session,
+			"vehicle_type",
+			choices = config$vehicle_types
+		)
+		
+		# Populate vehicle color dropdown
+		shiny::updateSelectInput(
+			session,
+			"vehicle_color",
+			choices = config$vehicle_colors
+		)
+		
+		# Populate incident type dropdown
+		shiny::updateSelectInput(
+			session,
+			"incident_type",
+			choices = config$incident_types
+		)
+		
 		# Image preview
 		output$image_preview <- renderUI({
 			req(input$photo)
@@ -306,7 +336,7 @@ mod_report_server <- function(id, db_connection) {
 						input$vehicle_color,
 						input$vehicle_make_model,
 						input$incident_type,
-						input$incident_date,
+						as.character(input$incident_date),
 						input$incident_time,
 						input$location,
 						input$description,

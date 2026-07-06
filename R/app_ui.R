@@ -21,6 +21,10 @@ app_ui <- function(request) {
 			id = "main_nav",
 			header = NULL,
 			footer = NULL,
+			fluid = TRUE,
+			inverse = TRUE,
+			collapsible = TRUE,
+			windowTitle = "Bad Driver Reporter",
 			
 			# Home Tab
 			tabPanel(
@@ -89,6 +93,13 @@ app_ui <- function(request) {
 						)
 					)
 				)
+			),
+			
+			# Chat Tab
+			tabPanel(
+				title = icon("message-circle"),
+				value = "chat",
+				mod_chat_ui("chat")
 			)
 		)
 	)

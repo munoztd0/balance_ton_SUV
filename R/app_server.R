@@ -66,4 +66,6 @@ app_server <- function(input, output, session) {
 		"search",
 		db_connection = db_connection
 	)
+	
+	mod_chat_server("chat")
 }
