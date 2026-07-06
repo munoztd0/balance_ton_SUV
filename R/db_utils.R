@@ -17,15 +17,10 @@ init_database <- function(db_path = app_sys("inst/data/bad_drivers.db")) {
 	
 	# Connect to database
 	conn <- DBI::dbConnect(RSQLite::SQLite(), db_path)
-	
-	# Drop old table if it exists to clear mixed types
-	if (DBI::dbExistsTable(conn, "reports")) {
-		DBI::dbExecute(conn, "DROP TABLE IF EXISTS reports")
-	}
-	
-	# Create reports table fresh
+
+	# Create reports table if it doesn't exist (preserves existing data)
 	DBI::dbExecute(conn, "
-		CREATE TABLE reports (
+		CREATE TABLE IF NOT EXISTS reports (
 			id INTEGER PRIMARY KEY AUTOINCREMENT,
 			timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
 			license_plate TEXT NOT NULL,
@@ -48,10 +43,10 @@ init_database <- function(db_path = app_sys("inst/data/bad_drivers.db")) {
 	")
 	
 	# Create indexes
-	DBI::dbExecute(conn, "CREATE INDEX idx_license_plate ON reports(license_plate)")
-	DBI::dbExecute(conn, "CREATE INDEX idx_incident_date ON reports(incident_date)")
-	DBI::dbExecute(conn, "CREATE INDEX idx_created_at ON reports(created_at)")
-	DBI::dbExecute(conn, "CREATE INDEX idx_status ON reports(status)")
+	DBI::dbExecute(conn, "CREATE INDEX IF NOT EXISTS idx_license_plate ON reports(license_plate)")
+	DBI::dbExecute(conn, "CREATE INDEX IF NOT EXISTS idx_incident_date ON reports(incident_date)")
+	DBI::dbExecute(conn, "CREATE INDEX IF NOT EXISTS idx_created_at ON reports(created_at)")
+	DBI::dbExecute(conn, "CREATE INDEX IF NOT EXISTS idx_status ON reports(status)")
 	
 	DBI::dbDisconnect(conn)
 	invisible(TRUE)
