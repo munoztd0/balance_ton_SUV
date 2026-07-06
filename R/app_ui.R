@@ -15,8 +15,8 @@ app_ui <- function(request) {
 		# Main page
 		navbarPage(
 			title = div(
-				icon("car", class = "mr-2"),
-				"Bad Driver Reporter"
+				#icon("car", class = "mr-2"),
+				""
 			),
 			id = "main_nav",
 			header = NULL,
@@ -24,7 +24,7 @@ app_ui <- function(request) {
 			fluid = TRUE,
 			inverse = TRUE,
 			collapsible = TRUE,
-			windowTitle = "Bad Driver Reporter",
+			windowTitle = "",
 			
 			# Home Tab
 			tabPanel(
@@ -73,7 +73,7 @@ app_ui <- function(request) {
 						
 						h3("Important Reminders"),
 						tags$ul(
-							tags$li(strong("Safety First:"), " Never report while driving. Your safety is paramount."),
+							tags$li(strong("Safety First:"), " Never report while riding. Your safety is paramount."),
 							tags$li(strong("Accuracy:"), " Provide factual, observed information only."),
 							tags$li(strong("Privacy:"), " You can choose to remain anonymous."),
 							tags$li(strong("Legal:"), " This platform is for awareness, not vigilantism."),
@@ -97,7 +97,7 @@ app_ui <- function(request) {
 			
 			# Chat Tab
 			tabPanel(
-				title = icon("message-circle"),
+				title = icon("comments"),
 				value = "chat",
 				mod_chat_ui("chat")
 			)
@@ -123,7 +123,7 @@ golem_add_external_resources <- function() {
 		favicon(),
 		bundle_resources(
 			path = app_sys("app/www"),
-			app_title = "Bad Driver Reporter"
+			app_title = ""
 		),
 		# Link to custom CSS
 		tags$link(rel = "stylesheet", type = "text/css", href = "styles.css"),

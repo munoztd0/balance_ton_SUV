@@ -23,7 +23,7 @@ mod_chat_ui <- function(id) {
 						div(
 							class = "card-header bg-primary text-white",
 							h4(
-								shiny::icon("message-circle"),
+								shiny::icon("comments"),
 								"Chat Support",
 								class = "mb-0"
 							)
@@ -34,7 +34,7 @@ mod_chat_ui <- function(id) {
 							style = "height: 400px; overflow-y: auto; background-color: #f8f9fa;",
 							div(
 								class = "alert alert-info",
-								"Welcome to chat support! Ask anything about reporting bad drivers."
+								"Ask anything about reporting bad drivers."
 							)
 						),
 						div(

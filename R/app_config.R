@@ -59,7 +59,7 @@ get_golem_config <- function(
 #' @noRd
 get_app_config <- function() {
 	list(
-		app_name = "Bad Driver Reporter",
+		app_name = "BalanceTonSUV",
 		app_version = "0.0.1",
 	database_path = file.path(getwd(), "inst/app/data/bad_drivers.db"),
 		# Incident types

@@ -11,27 +11,6 @@ mod_home_ui <- function(id) {
 	ns <- NS(id)
 	
 	fluidRow(
-		# Hero banner
-		column(
-			12,
-			div(
-				class = "hero-banner",
-				h1("Bad Driver Reporter"),
-				p("Help keep our roads safe by reporting unsafe driving behavior.", class = "lead"),
-				fluidRow(
-					column(
-						12,
-						actionButton(
-							ns("report_btn"),
-							"Report an Incident",
-							class = "btn btn-primary btn-lg hero-btn",
-							icon = icon("circle-exclamation")
-						)
-					)
-				)
-			)
-		),
-		
 		# Statistics section
 		column(
 			12,
@@ -158,12 +137,6 @@ mod_home_server <- function(id, db_connection) {
 				)
 				result$count[1]
 			}, error = function(e) "0")
-		})
-		
-		# Navigate to report form when button clicked
-		observeEvent(input$report_btn, {
-			# Use shinyjs to click the report tab link
-			shinyjs::runjs("document.querySelector('a[data-value=\"report\"]').click();")
 		})
 	})
 }
