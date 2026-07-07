@@ -149,7 +149,7 @@ mod_search_ui <- function(id) {
 #' @return NULL (invisibly)
 #' @keywords internal
 #' @noRd
-mod_search_server <- function(id, db_connection) {
+mod_search_server <- function(id, db_connection, report_trigger = NULL) {
 	moduleServer(id, function(input, output, session) {
 		
 		ns <- session$ns
@@ -175,6 +175,19 @@ mod_search_server <- function(id, db_connection) {
 		# Reactive data
 		reports_data <- reactiveVal(data.frame())
 		
+		# Auto-refresh when a new report is submitted
+		if (!is.null(report_trigger)) {
+			observeEvent(report_trigger(), {
+				tryCatch({
+					all_reports <- DBI::dbGetQuery(
+						db_connection(),
+						"SELECT * FROM reports ORDER BY created_at DESC"
+					)
+					reports_data(all_reports)
+				}, error = function(e) NULL)
+			}, ignoreInit = TRUE)
+		}
+
 		# Load all reports on startup
 		observe({
 			tryCatch({

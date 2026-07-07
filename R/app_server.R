@@ -41,6 +41,9 @@ app_server <- function(input, output, session) {
 		}
 	})
 	
+	# Counter that increments each time a report is submitted (triggers search refresh)
+	report_trigger <- reactiveVal(0)
+
 	# Reactive value for triggering tab changes
 	trigger_report <- reactive(input$home_report_btn)
 	
@@ -60,12 +63,14 @@ app_server <- function(input, output, session) {
 	
 	mod_report_server(
 		"report",
-		db_connection = db_connection
+		db_connection  = db_connection,
+		report_trigger = report_trigger
 	)
 	
 	mod_search_server(
 		"search",
-		db_connection = db_connection
+		db_connection  = db_connection,
+		report_trigger = report_trigger
 	)
 	
 	mod_chat_server(
