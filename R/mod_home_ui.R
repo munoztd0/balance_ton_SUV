@@ -109,9 +109,11 @@ mod_home_server <- function(id, db_connection) {
 		# Reports this week
 		output$week_reports <- renderText({
 			tryCatch({
+				cutoff <- format(Sys.time() - 7 * 24 * 60 * 60, "%Y-%m-%d %H:%M:%S")
 				result <- DBI::dbGetQuery(
 					db_connection(),
-					"SELECT COUNT(*) as count FROM reports WHERE created_at >= date('now', '-7 days')"
+					"SELECT COUNT(*) as count FROM reports WHERE created_at >= ?",
+					params = list(cutoff)
 				)
 				result$count[1]
 			}, error = function(e) "0")

@@ -110,8 +110,23 @@ mod_report_ui <- function(id) {
 				textInput(
 					ns("location"),
 					"Location *",
-					placeholder = "e.g., 123 Main St or Main & 5th Ave"
+					placeholder = "e.g. Bahnhofstrasse 1, Zürich"
 				),
+				div(
+					class = "input-group mb-2",
+					textInput(ns("location_query"), NULL, placeholder = "Search address on OpenStreetMap..."),
+					tags$div(
+						class = "input-group-append",
+						actionButton(
+							ns("lookup_address"),
+							NULL,
+							icon  = icon("map-marker-alt"),
+							class = "btn btn-outline-secondary",
+							title = "Search via OpenStreetMap"
+						)
+					)
+				),
+				uiOutput(ns("address_results")),
 				textAreaInput(
 					ns("description"),
 					"Description *",
@@ -225,7 +240,7 @@ mod_report_ui <- function(id) {
 #' @return NULL (invisibly)
 #' @keywords internal
 #' @noRd
-mod_report_server <- function(id, db_connection) {
+mod_report_server <- function(id, db_connection, report_trigger = NULL) {
 	moduleServer(id, function(input, output, session) {
 		
 		# Populate state dropdown with Swiss cantons
@@ -258,6 +273,57 @@ mod_report_server <- function(id, db_connection) {
 			choices = config$incident_types
 		)
 		
+		# Address lookup via OpenStreetMap Nominatim
+		address_choices <- reactiveVal(NULL)
+
+		observeEvent(input$lookup_address, {
+			query <- trimws(input$location_query)
+			if (!nzchar(query)) {
+				shinyalert::shinyalert("Empty query", "Please type an address to search.", type = "warning")
+				return()
+			}
+			base_url <- Sys.getenv("NOMINATIM_BASE_URL", "https://nominatim.openstreetmap.org")
+			search_url <- paste0(
+				base_url, "/search?q=", utils::URLencode(query, reserved = TRUE),
+				"&countrycodes=ch&format=json&limit=6&addressdetails=0"
+			)
+			tryCatch({
+				resp <- httr2::request(search_url) |>
+					httr2::req_headers(`User-Agent` = "BalanceTonSUV/1.0") |>
+					httr2::req_timeout(8) |>
+					httr2::req_perform()
+				results <- httr2::resp_body_json(resp, simplifyVector = FALSE)
+				if (length(results) > 0) {
+					choices <- setNames(
+						vapply(results, function(r) r$display_name, character(1)),
+						vapply(results, function(r) r$display_name, character(1))
+					)
+					address_choices(choices)
+				} else {
+					address_choices(NULL)
+					shinyalert::shinyalert("Not found", "No Swiss addresses found. Try a broader query.", type = "warning")
+				}
+			}, error = function(e) {
+				shinyalert::shinyalert("Lookup failed", paste("Nominatim error:", e$message), type = "error")
+			})
+		})
+
+		output$address_results <- renderUI({
+			choices <- address_choices()
+			req(!is.null(choices) && length(choices) > 0)
+			div(
+				class = "mb-2",
+				tags$label("Select an address:"),
+				selectInput(ns("address_select"), NULL, choices = choices, selectize = FALSE, size = min(5, length(choices)))
+			)
+		})
+
+		observeEvent(input$address_select, {
+			req(input$address_select)
+			updateTextInput(session, "location", value = input$address_select)
+			address_choices(NULL)
+		})
+
 		# Image preview
 		output$image_preview <- renderUI({
 			req(input$photo)
@@ -352,6 +418,11 @@ mod_report_server <- function(id, db_connection) {
 					"Your report has been submitted. Thank you for helping keep our community safe.",
 					type = "success"
 				)
+				
+				# Fire trigger so search tab auto-refreshes
+				if (!is.null(report_trigger)) {
+					report_trigger(isolate(report_trigger()) + 1)
+				}
 				
 				# Clear form
 				shinyjs::reset("report_form")

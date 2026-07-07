@@ -8,17 +8,52 @@
 #' @keywords internal
 #' @noRd
 init_database <- function(db_path = app_sys("inst/data/bad_drivers.db")) {
-	
-	# Create directory if it doesn't exist
+	is_supabase <- is_supabase_configured()
+
+	if (is_supabase) {
+		conn <- connect_supabase()
+		on.exit(DBI::dbDisconnect(conn), add = TRUE)
+
+		DBI::dbExecute(conn, "
+			CREATE TABLE IF NOT EXISTS public.reports (
+				id bigserial PRIMARY KEY,
+				timestamp timestamptz DEFAULT now(),
+				license_plate text NOT NULL,
+				state text,
+				vehicle_type text,
+				vehicle_color text,
+				vehicle_make_model text,
+				incident_type text NOT NULL,
+				incident_date text,
+				incident_time text,
+				location text NOT NULL,
+				description text NOT NULL,
+				severity text NOT NULL,
+				reporter_contact text,
+				image_base64 text,
+				status text DEFAULT 'pending',
+				created_at timestamptz DEFAULT now(),
+				updated_at timestamptz DEFAULT now()
+			)
+		")
+
+		DBI::dbExecute(conn, "CREATE INDEX IF NOT EXISTS idx_license_plate ON public.reports(license_plate)")
+		DBI::dbExecute(conn, "CREATE INDEX IF NOT EXISTS idx_incident_date ON public.reports(incident_date)")
+		DBI::dbExecute(conn, "CREATE INDEX IF NOT EXISTS idx_created_at ON public.reports(created_at)")
+		DBI::dbExecute(conn, "CREATE INDEX IF NOT EXISTS idx_status ON public.reports(status)")
+
+		return(invisible(TRUE))
+	}
+
+	# SQLite fallback for local development
 	db_dir <- dirname(db_path)
 	if (!dir.exists(db_dir)) {
 		dir.create(db_dir, recursive = TRUE)
 	}
-	
-	# Connect to database
-	conn <- DBI::dbConnect(RSQLite::SQLite(), db_path)
 
-	# Create reports table if it doesn't exist (preserves existing data)
+	conn <- DBI::dbConnect(RSQLite::SQLite(), db_path)
+	on.exit(DBI::dbDisconnect(conn), add = TRUE)
+
 	DBI::dbExecute(conn, "
 		CREATE TABLE IF NOT EXISTS reports (
 			id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -41,15 +76,64 @@ init_database <- function(db_path = app_sys("inst/data/bad_drivers.db")) {
 			updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 		)
 	")
-	
-	# Create indexes
+
 	DBI::dbExecute(conn, "CREATE INDEX IF NOT EXISTS idx_license_plate ON reports(license_plate)")
 	DBI::dbExecute(conn, "CREATE INDEX IF NOT EXISTS idx_incident_date ON reports(incident_date)")
 	DBI::dbExecute(conn, "CREATE INDEX IF NOT EXISTS idx_created_at ON reports(created_at)")
 	DBI::dbExecute(conn, "CREATE INDEX IF NOT EXISTS idx_status ON reports(status)")
-	
-	DBI::dbDisconnect(conn)
+
 	invisible(TRUE)
+}
+
+#' Get Supabase URL from environment
+#'
+#' @return Supabase/Postgres connection URL or empty string
+#' @keywords internal
+#' @noRd
+get_supabase_url <- function() {
+	url <- Sys.getenv("SUPABASE_DB_URL", "")
+	if (!nzchar(url)) {
+		url <- Sys.getenv("DATABASE_URL", "")
+	}
+	url
+}
+
+#' Check whether Supabase configuration exists
+#'
+#' @return TRUE if Supabase env vars are present
+#' @keywords internal
+#' @noRd
+is_supabase_configured <- function() {
+	nzchar(Sys.getenv("SUPABASE_DB_HOST", "")) || nzchar(get_supabase_url())
+}
+
+#' Open Supabase/Postgres connection
+#'
+#' @return DBI connection
+#' @keywords internal
+#' @noRd
+connect_supabase <- function() {
+	host <- Sys.getenv("SUPABASE_DB_HOST", "")
+
+	if (nzchar(host)) {
+		return(
+			DBI::dbConnect(
+				RPostgres::Postgres(),
+				host = host,
+				port = as.integer(Sys.getenv("SUPABASE_DB_PORT", "5432")),
+				dbname = Sys.getenv("SUPABASE_DB_NAME", "postgres"),
+				user = Sys.getenv("SUPABASE_DB_USER", "postgres"),
+				password = Sys.getenv("SUPABASE_DB_PASSWORD", ""),
+				sslmode = Sys.getenv("SUPABASE_DB_SSLMODE", "require")
+			)
+		)
+	}
+
+	DBI::dbConnect(
+		RPostgres::Postgres(),
+		dbname = get_supabase_url(),
+		sslmode = Sys.getenv("SUPABASE_DB_SSLMODE", "require")
+	)
 }
 
 #' Get Database Connection
@@ -62,6 +146,10 @@ init_database <- function(db_path = app_sys("inst/data/bad_drivers.db")) {
 #' @keywords internal
 #' @noRd
 get_db_connection <- function(db_path = app_sys("inst/data/bad_drivers.db")) {
+	if (is_supabase_configured()) {
+		return(connect_supabase())
+	}
+
 	# Initialize if needed
 	if (!file.exists(db_path)) {
 		init_database(db_path)
@@ -78,7 +166,7 @@ get_db_connection <- function(db_path = app_sys("inst/data/bad_drivers.db")) {
 #' @keywords internal
 #' @noRd
 close_db_connection <- function(conn) {
-	if (!is.null(conn)) {
+	if (!is.null(conn) && DBI::dbIsValid(conn)) {
 		DBI::dbDisconnect(conn)
 	}
 	invisible(TRUE)
