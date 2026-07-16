@@ -5,6 +5,7 @@
 #' @param id The input slot that will be used to namespace the module
 #'
 #' @return A fluidRow containing the report form
+#' @import shiny
 #' @keywords internal
 #' @noRd
 mod_report_ui <- function(id) {

@@ -5,6 +5,7 @@
 #' @param id The input slot that will be used to namespace the module
 #'
 #' @return A fluidRow containing the home page
+#' @import shiny
 #' @keywords internal
 #' @noRd
 mod_home_ui <- function(id) {

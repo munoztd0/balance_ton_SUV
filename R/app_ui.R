@@ -95,11 +95,11 @@ app_ui <- function(request) {
 				)
 			),
 			
-			# Chat Tab
+			# Data Visualization Tab
 			tabPanel(
-				title = icon("comments"),
-				value = "chat",
-				mod_chat_ui("chat")
+				title = icon("chart-bar"),
+				value = "data_viz",
+				shiny::uiOutput("data_viz_ui")
 			)
 		)
 	)

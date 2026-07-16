@@ -3,6 +3,11 @@
 #' @param input,output,session Internal parameters for {shiny}.
 #'     DO NOT REMOVE.
 #' @import shiny
+#' @import dplyr
+#' @import bslib
+#' @import DT
+#' @import shinyalert
+#' @import shinyjs
 #' @noRd
 app_server <- function(input, output, session) {
 	
@@ -57,6 +62,62 @@ app_server <- function(input, output, session) {
 		}
 	})
 	
+	# Fetch reports data from local database
+	reports_data <- tryCatch({
+		db_path <- get_app_config()$database_path
+		conn <- DBI::dbConnect(RSQLite::SQLite(), db_path)
+		on.exit(DBI::dbDisconnect(conn))
+		DBI::dbReadTable(conn, "reports")
+	}, error = function(e) {
+		message("Could not load reports from database: ", e$message)
+		palmerpenguins::penguins
+	})
+	
+	# Initialize QueryChat
+	qc <- querychat::QueryChat$new(
+		reports_data,
+		tools = c("query", "update", "visualize"),
+		greeting = "Ask me about incidents in CH. Try: 'Show me incidents in Geneva' or 'What are the most common incident types?'"
+	)
+	
+	# Render data visualization UI
+	output$data_viz_ui <- renderUI({
+		tagList(
+			h2("Data Explorer"),
+			p("Ask me about incidents in CH. Try: 'Show me incidents in Geneva' or 'What are the most common incident types?'", class = "text-muted lead"),
+			fluidRow(
+				column(
+					6,
+					card(
+						card_header("Chat"),
+						qc$ui()
+					)
+				),
+				column(
+					6,
+					card(
+						card_header("Data Table"),
+						dataTableOutput("data_viz_table")
+					)
+				)
+			)
+		)
+	})
+	
+	# QueryChat server - call at module level
+	qc_vals <- qc$server()
+	
+	# Render data table
+	output$data_viz_table <- renderDataTable({
+		datatable(qc_vals$df(), fillContainer = TRUE)
+	})
+	
+	
+	# Fetch reports data (reactive)
+	all_reports <- reactive({
+		reports_data
+	})
+	
 	# Initialize module servers
 	mod_home_server(
 		"home",
@@ -73,10 +134,5 @@ app_server <- function(input, output, session) {
 		"search",
 		db_connection  = db_connection,
 		report_trigger = report_trigger
-	)
-	
-	mod_chat_server(
-		"chat",
-		db_connection = db_connection
 	)
 }

@@ -3,6 +3,7 @@
 #' @param plate License plate string
 #'
 #' @return TRUE if valid, FALSE otherwise
+#' @import shiny
 #' @keywords internal
 #' @noRd
 validate_license_plate <- function(plate) {

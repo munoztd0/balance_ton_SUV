@@ -5,6 +5,7 @@
 #' @param id The input slot that will be used to namespace the module
 #'
 #' @return A fluidRow containing the search interface
+#' @import shiny
 #' @keywords internal
 #' @noRd
 mod_search_ui <- function(id) {
@@ -147,6 +148,11 @@ mod_search_ui <- function(id) {
 #' @param db_connection Reactive database connection
 #'
 #' @return NULL (invisibly)
+#' @import shiny
+#' @import DT
+#' @import DBI
+#' @import shinyalert
+#' @import shinyjs
 #' @keywords internal
 #' @noRd
 mod_search_server <- function(id, db_connection, report_trigger = NULL) {

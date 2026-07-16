@@ -9,43 +9,50 @@
 #' @noRd
 init_database <- function(db_path = app_sys("inst/data/bad_drivers.db")) {
 	is_supabase <- is_supabase_configured()
+	supabase_connected <- FALSE
 
+	# Try to connect to Supabase if configured
 	if (is_supabase) {
 		conn <- connect_supabase()
-		on.exit(DBI::dbDisconnect(conn), add = TRUE)
+		if (!is.null(conn)) {
+			supabase_connected <- TRUE
+			on.exit(DBI::dbDisconnect(conn), add = TRUE)
 
-		DBI::dbExecute(conn, "
-			CREATE TABLE IF NOT EXISTS public.reports (
-				id bigserial PRIMARY KEY,
-				timestamp timestamptz DEFAULT now(),
-				license_plate text NOT NULL,
-				state text,
-				vehicle_type text,
-				vehicle_color text,
-				vehicle_make_model text,
-				incident_type text NOT NULL,
-				incident_date text,
-				incident_time text,
-				location text NOT NULL,
-				description text NOT NULL,
-				severity text NOT NULL,
-				reporter_contact text,
-				image_base64 text,
-				status text DEFAULT 'pending',
-				created_at timestamptz DEFAULT now(),
-				updated_at timestamptz DEFAULT now()
-			)
-		")
+			DBI::dbExecute(conn, "
+				CREATE TABLE IF NOT EXISTS public.reports (
+					id bigserial PRIMARY KEY,
+					timestamp timestamptz DEFAULT now(),
+					license_plate text NOT NULL,
+					state text,
+					vehicle_type text,
+					vehicle_color text,
+					vehicle_make_model text,
+					incident_type text NOT NULL,
+					incident_date text,
+					incident_time text,
+					location text NOT NULL,
+					description text NOT NULL,
+					severity text NOT NULL,
+					reporter_contact text,
+					image_base64 text,
+					status text DEFAULT 'pending',
+					created_at timestamptz DEFAULT now(),
+					updated_at timestamptz DEFAULT now()
+				)
+			")
 
-		DBI::dbExecute(conn, "CREATE INDEX IF NOT EXISTS idx_license_plate ON public.reports(license_plate)")
-		DBI::dbExecute(conn, "CREATE INDEX IF NOT EXISTS idx_incident_date ON public.reports(incident_date)")
-		DBI::dbExecute(conn, "CREATE INDEX IF NOT EXISTS idx_created_at ON public.reports(created_at)")
-		DBI::dbExecute(conn, "CREATE INDEX IF NOT EXISTS idx_status ON public.reports(status)")
+			DBI::dbExecute(conn, "CREATE INDEX IF NOT EXISTS idx_license_plate ON public.reports(license_plate)")
+			DBI::dbExecute(conn, "CREATE INDEX IF NOT EXISTS idx_incident_date ON public.reports(incident_date)")
+			DBI::dbExecute(conn, "CREATE INDEX IF NOT EXISTS idx_created_at ON public.reports(created_at)")
+			DBI::dbExecute(conn, "CREATE INDEX IF NOT EXISTS idx_status ON public.reports(status)")
 
-		return(invisible(TRUE))
+			return(invisible(TRUE))
+		} else {
+			warning("Supabase is configured but unreachable; falling back to local SQLite database")
+		}
 	}
 
-	# SQLite fallback for local development
+	# SQLite fallback for local development (or when Supabase fails)
 	db_dir <- dirname(db_path)
 	if (!dir.exists(db_dir)) {
 		dir.create(db_dir, recursive = TRUE)
@@ -114,9 +121,19 @@ is_supabase_configured <- function() {
 #' @noRd
 connect_supabase <- function() {
 	host <- Sys.getenv("SUPABASE_DB_HOST", "")
+	# Try connecting to Supabase/Postgres but handle failures gracefully.
+	safe_connect <- function(connect_expr) {
+		tryCatch(
+			connect_expr,
+			error = function(e) {
+				message("Supabase connection failed: ", conditionMessage(e))
+				NULL
+			}
+		)
+	}
 
 	if (nzchar(host)) {
-		return(
+		conn <- safe_connect(
 			DBI::dbConnect(
 				RPostgres::Postgres(),
 				host = host,
@@ -127,12 +144,16 @@ connect_supabase <- function() {
 				sslmode = Sys.getenv("SUPABASE_DB_SSLMODE", "require")
 			)
 		)
+		if (!is.null(conn)) return(conn)
+		return(NULL)
 	}
 
-	DBI::dbConnect(
-		RPostgres::Postgres(),
-		dbname = get_supabase_url(),
-		sslmode = Sys.getenv("SUPABASE_DB_SSLMODE", "require")
+	safe_connect(
+		DBI::dbConnect(
+			RPostgres::Postgres(),
+			dbname = get_supabase_url(),
+			sslmode = Sys.getenv("SUPABASE_DB_SSLMODE", "require")
+		)
 	)
 }
 
@@ -147,7 +168,9 @@ connect_supabase <- function() {
 #' @noRd
 get_db_connection <- function(db_path = app_sys("inst/data/bad_drivers.db")) {
 	if (is_supabase_configured()) {
-		return(connect_supabase())
+		conn <- connect_supabase()
+		if (!is.null(conn)) return(conn)
+		warning("Supabase is configured but connection failed; falling back to local SQLite database")
 	}
 
 	# Initialize if needed
